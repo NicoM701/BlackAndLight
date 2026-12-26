@@ -1,26 +1,28 @@
 ﻿import { NextResponse } from 'next/server';
 import { transformImage } from '@/lib/pipeline';
 import { PRESETS, type PresetId } from '@/lib/presets';
+import { assertSupportedImage, readUploadForm, UploadError } from '@/lib/upload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
   try {
-    const form = await req.formData();
+    const form = await readUploadForm(req);
     const file = form.get('image');
-    const presetId = (form.get('presetId') as PresetId) || 'neon-contour';
+    const rawPreset = form.get('presetId');
+    const presetId = rawPreset === null || rawPreset === '' ? 'neon-contour' : rawPreset;
 
     if (!file || !(file instanceof File)) {
       return NextResponse.json({ error: 'Missing image file' }, { status: 400 });
     }
 
-    if (!PRESETS[presetId]) {
+    if (typeof presetId !== 'string' || !Object.hasOwn(PRESETS, presetId)) {
       return NextResponse.json({ error: 'Unknown preset' }, { status: 400 });
     }
 
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const result = await transformImage(bytes, { presetId });
+    const bytes = await assertSupportedImage(file);
+    const result = await transformImage(bytes, { presetId: presetId as PresetId });
 
     return NextResponse.json({
       imageBase64: result.png.toString('base64'),
@@ -35,7 +37,9 @@ export async function POST(req: Request) {
       }
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Transform failed';
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof UploadError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    return NextResponse.json({ error: 'Transform failed' }, { status: 500 });
   }
 }

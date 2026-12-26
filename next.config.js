@@ -5,9 +5,6 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: '16mb'
     }
-  },
-  eslint: {
-    ignoreDuringBuilds: true
   }
 };
 

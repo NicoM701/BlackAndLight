@@ -861,7 +861,7 @@ function toGray(rgb: Buffer, width: number, height: number) {
 }
 
 export async function analyzeImage(input: Buffer, options: TransformOptions): Promise<AnalysisBundle> {
-  const preset = PRESETS[options.presetId] ?? PRESETS['neon-contour'];
+  const preset = Object.hasOwn(PRESETS, options.presetId) ? PRESETS[options.presetId] : PRESETS['neon-contour'];
 
   const { data, info } = await sharp(input)
     .rotate()

@@ -102,6 +102,8 @@ Structure-preserving artistic image translation into a strict binary look:
 
 ## Run Locally
 
+Requires Node.js 20.9 or newer (needed by `sharp`).
+
 ```bash
 npm install
 npm run dev
@@ -122,6 +124,14 @@ Open `http://localhost:3000`.
   - `topo-stroke`
 
 Response JSON includes base64 PNG and metrics.
+
+Upload limits (set in `lib/upload.ts`):
+
+- Formats: PNG, JPEG and WebP, detected from the file content
+- File size: 16 MB (hosting platforms can have lower limits, Vercel's default is 4.5 MB per request)
+- Dimensions: 120 megapixels
+
+Larger images are rejected with status 413, other file types with 415. Both return `{ "error": "..." }`.
 
 ## Architecture Notes
 

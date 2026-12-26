@@ -75,7 +75,7 @@ export function connectedComponents(image: BinaryImage) {
   return {
     count: areas.length,
     meanArea: areas.length ? totalArea / areas.length : 0,
-    maxArea: areas.length ? Math.max(...areas) : 0,
+    maxArea: areas.reduce((largest, area) => Math.max(largest, area), 0),
     areas
   };
 }
